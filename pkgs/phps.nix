@@ -25,8 +25,11 @@ let
     let
       libxml2 = if lib.versionAtLeast args.version "8.1" then prev.libxml2 else libxml2_12;
 
-      # Use a consistent libxml2 version.
-      libxslt = prev.libxslt.override { inherit libxml2; };
+      libxslt =
+        if lib.versionAtLeast args.version "8.1" then
+          prev.libxslt
+        else
+          prev.callPackage ./libxslt/1.1.43.nix { inherit libxml2; };
 
       pcre2 = if lib.versionAtLeast args.version "7.3" then prev.pcre2 else pcre1;
     in
